@@ -2,23 +2,20 @@
 
 Real campus rankings use a **separate DynamoDB table** from private user saves.
 
-## Live version and this folder
+## Monthly boards
 
-The deployed functions differ from the files in this folder:
+Each month has its own board, named `campus:YYYY-MM`. The app sends the key when it reads or syncs. A missing or badly formed key becomes the current month in Central time.
 
-| | Live | This folder |
-|---|---|---|
-| Board | One board, `campus`, whichever `boardKey` is requested | One board per month, e.g. `campus:2026-06` |
-| On the 1st | Nothing clears. A score stays until that athlete's app syncs again | Rankings start empty |
+The table keeps one row per athlete, so the first sync of a new month replaces that athlete's row from the month before. A new board stays empty until someone's app syncs, and past boards are not kept.
 
-The app calculates each score from the current month only. Deploy `get-leaderboard.mjs` and `sync-leaderboard.mjs` together, because updating only one would leave them using different boards.
+`get-leaderboard.mjs` and `sync-leaderboard.mjs` must use the same key rules, so deploy them together.
 
 ## DynamoDB table: `CoogFitLeaderboard`
 
 | Attribute | Type | Notes |
 |-----------|------|--------|
 | `userId` | String | Partition key (Cognito sub) |
-| `boardKey` | String | GSI partition key, `campus` live, `campus:2026-06` with the files in this folder |
+| `boardKey` | String | GSI partition key, e.g. `campus:2026-06` (monthly board) |
 | `score` | Number | GSI sort key (descending query) |
 | `displayName` | String | Public name only |
 | `tag` | String | e.g. `Cardio Beast` |

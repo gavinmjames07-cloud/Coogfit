@@ -5,11 +5,21 @@ const TABLE = process.env.LEADERBOARD_TABLE || 'CoogFitLeaderboard';
 const INDEX = process.env.LEADERBOARD_INDEX || 'boardKey-score-index';
 const BOARD_PREFIX = process.env.LEADERBOARD_BOARD_PREFIX || 'campus';
 
-function currentBoardKey() {
-  const now = new Date();
-  const year = now.getUTCFullYear();
-  const month = String(now.getUTCMonth() + 1).padStart(2, '0');
-  return `${BOARD_PREFIX}:${year}-${month}`;
+/** The app sends campus:YYYY-MM. Anything else falls back to the current month in Central time. */
+function currentBoardKey(now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Chicago',
+    year: 'numeric',
+    month: '2-digit',
+  }).formatToParts(now);
+  const part = (type) => parts.find((p) => p.type === type).value;
+  return `${BOARD_PREFIX}:${part('year')}-${part('month')}`;
+}
+
+function resolveBoardKey(value) {
+  const key = String(value || '').trim();
+  const month = key.startsWith(`${BOARD_PREFIX}:`) ? key.slice(BOARD_PREFIX.length + 1) : '';
+  return /^\d{4}-(0[1-9]|1[0-2])$/.test(month) ? key : currentBoardKey();
 }
 const PROFILES_TABLE = process.env.FEED_PROFILES_TABLE || 'CoogFitFeedProfiles';
 
@@ -51,7 +61,7 @@ const headers = {
 export const handler = async (event) => {
   try {
     const limit = Math.min(100, Math.max(1, Number(event.queryStringParameters?.limit || 50)));
-    const boardKey = String(event.queryStringParameters?.boardKey || currentBoardKey()).trim() || currentBoardKey();
+    const boardKey = resolveBoardKey(event.queryStringParameters?.boardKey);
 
     const result = await doc.send(
       new QueryCommand({

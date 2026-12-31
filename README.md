@@ -15,7 +15,7 @@ Logging workouts works without an account. Sign in for AI Coach answers, cloud s
 ## Screenshots
 | Home | Train with the AI Coach | Stats | Leaderboard |
 | --- | --- | --- | --- |
-| <img src="docs/screenshots/home.png" width="200" alt="Home screen with today's mission and recent workouts"> | <img src="docs/screenshots/ai-coach.png" width="200" alt="AI Coach chat above the workout history"> | <img src="docs/screenshots/stats.png" width="200" alt="Stats screen with the weekly goal and totals"> | <img src="docs/screenshots/leaderboard.png" width="200" alt="Monthly campus rankings"> |
+| <img src="docs/screenshots/home.png" width="200" alt="Home screen with today's mission and recent workouts"> | <img src="docs/screenshots/ai-coach.png" width="200" alt="AI Coach chat above the workout history"> | <img src="docs/screenshots/stats.png" width="200" alt="Stats screen with the weekly goal and totals"> | <img src="docs/screenshots/leaderboard.png" width="200" alt="Campus rankings with a points breakdown"> |
 
 | Log a workout | Live workout | Badges | Campus feed |
 | --- | --- | --- | --- |

@@ -2,12 +2,23 @@
 
 Real campus rankings use a **separate DynamoDB table** from private user saves.
 
+## Live version and this folder
+
+The deployed functions differ from the files in this folder:
+
+| | Live | This folder |
+|---|---|---|
+| Board | One board, `campus`, whichever `boardKey` is requested | One board per month, e.g. `campus:2026-06` |
+| On the 1st | Nothing clears. A score stays until that athlete's app syncs again | Rankings start empty |
+
+The app calculates each score from the current month only. Deploy `get-leaderboard.mjs` and `sync-leaderboard.mjs` together, because updating only one would leave them using different boards.
+
 ## DynamoDB table: `CoogFitLeaderboard`
 
 | Attribute | Type | Notes |
 |-----------|------|--------|
 | `userId` | String | Partition key (Cognito sub) |
-| `boardKey` | String | GSI partition key, e.g. `campus:2026-06` (monthly board) |
+| `boardKey` | String | GSI partition key, `campus` live, `campus:2026-06` with the files in this folder |
 | `score` | Number | GSI sort key (descending query) |
 | `displayName` | String | Public name only |
 | `tag` | String | e.g. `Cardio Beast` |
@@ -59,6 +70,6 @@ Only **signed-in** users are synced (see `WorkoutContext`). The Rank tab reads l
 
 ## Security
 
-`POST /sync-leaderboard` needs a Cognito JWT authorizer. The Lambda returns 401 without a verified user and 403 if `userId` is not theirs. Attach the authorizer before deploying this version.
+`POST /sync-leaderboard` needs a Cognito JWT authorizer. The Lambda returns 401 without a verified user and 403 if `userId` is not theirs. The live route has the authorizer and these checks.
 
 `GET /get-leaderboard` can stay public. The app sends the token when the user is signed in.

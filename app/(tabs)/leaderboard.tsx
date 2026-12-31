@@ -1224,7 +1224,7 @@ function Info({ styles, theme, icon, title, sub }: { styles: any; theme: any; ic
 
 const makeStyles = (theme: any) => {
   return StyleSheet.create({
-  backdrop: { ...StyleSheet.absoluteFillObject, overflow: 'hidden' },
+  backdrop: { ...StyleSheet.absoluteFill, overflow: 'hidden' },
 
   container: { flex: 1, backgroundColor: theme.bg },
   content: { paddingHorizontal: 20 },
@@ -1385,7 +1385,7 @@ const makeStyles = (theme: any) => {
   },
   feedPhotoDropChipText: { color: theme.red, fontFamily: fontSport, fontSize: typeSize(11), fontWeight: '900', letterSpacing: 0.4 },
   feedPhotoDropImage: { width: '100%', height: 196 },
-  feedPhotoDropOverlay: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0,0,0,0.28)' },
+  feedPhotoDropOverlay: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0,0,0,0.28)' },
   feedPhotoDropChangeRow: {
     position: 'absolute',
     left: 14,

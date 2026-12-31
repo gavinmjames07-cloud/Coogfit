@@ -25,7 +25,7 @@ export function Atmosphere({ variant = 'light' }: Props) {
 
 const styles = StyleSheet.create({
   baseWash: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     opacity: 0.14,
   },
   baseWashLight: { backgroundColor: electricSurfaces.atmosphereWash },

@@ -1,6 +1,6 @@
 import { AppIcon } from '@/components/ui/app-icon';
 import * as ImagePicker from 'expo-image-picker';
-import * as MediaLibrary from 'expo-media-library';
+import * as MediaLibrary from 'expo-media-library/legacy';
 import { useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { Image, Modal, ScrollView, Platform, StyleSheet, Text, TouchableOpacity, View, Alert } from 'react-native';
@@ -366,7 +366,7 @@ function BadgeCard({ badge, styles, theme }: { badge: Badge; styles: any; theme:
 
 const makeStyles = (theme: any) => {
   return StyleSheet.create({
-  backdrop: { ...StyleSheet.absoluteFillObject, overflow: 'hidden' },
+  backdrop: { ...StyleSheet.absoluteFill, overflow: 'hidden' },
 
   container: { flex: 1, backgroundColor: theme.bg }, headerArea: { paddingHorizontal: 20, paddingBottom: 12 }, scroller: { flex: 1 }, content: { paddingHorizontal: 20, paddingTop: 4 }, label: { color: theme.red, fontFamily: fontSport, fontSize: typeSize(13), fontWeight: '900', letterSpacing: 3, marginBottom: 10, textTransform: 'uppercase' }, title: { color: theme.text, fontFamily: fontTitle, fontSize: typeSize(42), lineHeight: typeLine(46), fontWeight: '900', marginBottom: 18, textTransform: 'uppercase', letterSpacing: -1, textShadowColor: theme.mode === 'dark' ? 'rgba(255,56,92,0.22)' : 'rgba(200,16,46,0.10)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 10 }, tabs: { flexDirection: 'row', backgroundColor: theme.card2, borderRadius: 20, padding: 5, borderWidth: 1.25, borderColor: theme.border2, shadowColor: theme.shadow, shadowOpacity: theme.mode === 'dark' ? 0.38 : 0.10, shadowRadius: 18, shadowOffset: { width: 0, height: 10 }, elevation: 6 }, tab: { flex: 1, alignItems: 'center', paddingVertical: 10, borderRadius: 15 }, activeTab: { backgroundColor: theme.red }, tabText: { color: theme.muted, fontFamily: fontSport, fontWeight: '900', fontSize: typeSize(12) }, activeTabText: { color: 'white' },
   heroCard: { borderTopRightRadius: 48, borderBottomLeftRadius: 40,  backgroundColor: theme.card2, borderRadius: 30, padding: 22, borderWidth: 1.25, borderColor: theme.border2, marginBottom: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', shadowColor: theme.shadow, shadowOpacity: theme.mode === 'dark' ? 0.44 : 0.14, shadowRadius: 26, shadowOffset: { width: 0, height: 16 }, elevation: 9 }, heroLabel: { color: theme.red, fontFamily: fontSport, fontSize: typeSize(12), fontWeight: '900', letterSpacing: 2, marginBottom: 8 }, heroValue: { color: theme.text, fontFamily: fontTitle, fontSize: typeSize(52), fontWeight: '900' }, heroSub: { color: theme.muted, fontFamily: fontSport, fontSize: typeSize(14), fontWeight: '700', marginTop: 2 },

@@ -744,7 +744,7 @@ function InfoRow({ label, value, styles }: { label: string; value: string; style
 
 const makeStyles = (theme: any) => {
   return StyleSheet.create({
-  backdrop: { ...StyleSheet.absoluteFillObject, overflow: 'hidden' },
+  backdrop: { ...StyleSheet.absoluteFill, overflow: 'hidden' },
 
   container: { flex: 1, backgroundColor: theme.bg },
   content: { paddingHorizontal: 20 },

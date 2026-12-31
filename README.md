@@ -10,6 +10,9 @@ A cloud-based fitness app where athletes log workouts, climb a campus leaderboar
 - Athlete profiles and a social feed with likes and comments
 - Progress photos and shareable workout cards
 
+## Screenshots
+_Coming soon: Home, Train with the AI Coach, Stats and the leaderboard._
+
 ## Built with
 - **App:** React Native, Expo, TypeScript
 - **Sign-in:** AWS Cognito
@@ -31,8 +34,6 @@ npm install
 cp .env.example .env
 npx expo start
 ```
-
-The AWS backend is currently offline, so sign-in, cloud sync, the leaderboard, the feed and cloud AI responses are unavailable.
 
 ## Author
 Gavin James, Management Information Systems, University of Houston

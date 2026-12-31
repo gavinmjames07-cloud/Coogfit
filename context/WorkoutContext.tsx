@@ -6,7 +6,7 @@ import { CloudSavePayload, deleteProgressPhotoCloud, isLeaderboardConfigured, is
 import { buildBadges, type Badge } from '../utils/athlete-badges';
 import { buildLeaderboardSyncPayload } from '../utils/public-athlete-profile';
 import { localDayKey } from '../utils/leaderboard-score';
-import { LocalOwnerSnapshot, mergeOwnerSnapshots, ownerSyncFingerprint } from '../utils/cloud-state-merge';
+import { cloudToLocalSnapshot, LocalOwnerSnapshot, mergeOwnerSnapshots, ownerSyncFingerprint } from '../utils/cloud-state-merge';
 import { syncFeedProfilePhoto } from '../utils/feed-profile-sync';
 import { resolveProfilePhotoUri } from '../utils/profile-photo';
 import {
@@ -17,6 +17,7 @@ import {
 import { backupProgressPhotosToCloud } from '../utils/progress-photo-cloud';
 
 const HYDRATION_SETTLE_MS = 1200;
+const CLOUD_LOAD_RETRY_MS = 30_000;
 const AUTO_SYNC_DEBOUNCE_MS = 2000;
 import { brandBorders, darkGraySurfaces, electricSurfaces, ELECTRIC_RED, UH_COUGAR_BLUE } from '../constants/brand';
 
@@ -274,6 +275,10 @@ export function WorkoutProvider({ children }: { children: React.ReactNode }) {
   const lastSyncedFingerprintRef = useRef<string | null>(null);
   const syncInFlightRef = useRef(false);
   const pendingRepairRef = useRef(false);
+  /** False until this owner's cloud data has loaded. Saving replaces the whole cloud record, so never save before then. */
+  const cloudLoadedRef = useRef(false);
+  const cloudRetryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [cloudRetryCount, setCloudRetryCount] = useState(0);
   const autoSyncTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const activeOwnerRef = useRef('guest');
   const loadedRef = useRef(false);
@@ -420,8 +425,14 @@ export function WorkoutProvider({ children }: { children: React.ReactNode }) {
       autoSyncTimerRef.current = null;
     }
 
+    if (cloudRetryTimerRef.current) {
+      clearTimeout(cloudRetryTimerRef.current);
+      cloudRetryTimerRef.current = null;
+    }
+
     setLoaded(false);
     loadedRef.current = false;
+    cloudLoadedRef.current = false;
 
     const local = await loadLocalSnapshot(owner);
     let cloud: Record<string, unknown> | null = null;
@@ -429,6 +440,7 @@ export function WorkoutProvider({ children }: { children: React.ReactNode }) {
     if (owner !== 'guest') {
       try {
         cloud = (await loadUserData(owner)) as Record<string, unknown> | null;
+        cloudLoadedRef.current = true;
       } catch (error) {
         console.log('Cloud load skipped or failed:', error);
       }
@@ -454,7 +466,7 @@ export function WorkoutProvider({ children }: { children: React.ReactNode }) {
       hydrationReadyRef.current = owner !== 'guest';
     }, HYDRATION_SETTLE_MS);
 
-    if (owner !== 'guest' && isLeaderboardConfigured()) {
+    if (owner !== 'guest' && cloudLoadedRef.current && isLeaderboardConfigured()) {
       try {
         await pushLeaderboardSync(owner, email, merged.athleteProfile, merged.workouts, merged.weeklyGoal, merged.coogCheckInDays);
       } catch (error) {
@@ -532,6 +544,34 @@ export function WorkoutProvider({ children }: { children: React.ReactNode }) {
   const theme = palettes[themeMode];
   const badges = useMemo(() => buildBadges(workouts, weeklyGoal), [workouts, weeklyGoal]);
 
+  const liveSnapshotRef = useRef(currentSnapshot);
+  useEffect(() => {
+    liveSnapshotRef.current = currentSnapshot;
+  }, [currentSnapshot]);
+
+  useEffect(() => () => {
+    if (cloudRetryTimerRef.current) clearTimeout(cloudRetryTimerRef.current);
+  }, []);
+
+  /** Retry a failed cloud load and merge it with what is on this device. Returns null if it still fails. */
+  const recoverCloudState = useCallback(async (): Promise<LocalOwnerSnapshot | null> => {
+    let cloud: Record<string, unknown> | null;
+    try {
+      cloud = (await loadUserData(currentOwner)) as Record<string, unknown> | null;
+    } catch (error) {
+      console.log('Cloud load retry failed:', error);
+      return null;
+    }
+    if (activeOwnerRef.current !== currentOwner) return null;
+
+    const { shouldRepairCloud, ...merged } = mergeOwnerSnapshots(liveSnapshotRef.current(), cloud, null, defaultAthleteProfile);
+    applyLoadedState(merged);
+    cloudLoadedRef.current = true;
+    pendingRepairRef.current = shouldRepairCloud;
+    lastSyncedFingerprintRef.current = cloud ? ownerSyncFingerprint(cloudToLocalSnapshot(cloud, defaultAthleteProfile)) : null;
+    return merged;
+  }, [currentOwner]);
+
   const resolveSnapshotForSave = useCallback(async (): Promise<LocalOwnerSnapshot> => {
     const live = currentSnapshot();
     if (live.workouts.length > 0) return live;
@@ -564,7 +604,30 @@ export function WorkoutProvider({ children }: { children: React.ReactNode }) {
 
       if (syncInFlightRef.current) return;
 
-      const snapshot = await resolveSnapshotForSave();
+      let recovered: LocalOwnerSnapshot | null = null;
+      if (!cloudLoadedRef.current) {
+        syncInFlightRef.current = true;
+        try {
+          recovered = await recoverCloudState();
+        } finally {
+          syncInFlightRef.current = false;
+        }
+
+        if (!recovered) {
+          if (activeOwnerRef.current !== currentOwner) return;
+          const message = 'Could not load your saved data, so nothing was uploaded. New entries stay on this device while CoogFit keeps trying.';
+          setCloudSyncStatus('error');
+          setCloudSyncMessage(message);
+          if (cloudRetryTimerRef.current) clearTimeout(cloudRetryTimerRef.current);
+          cloudRetryTimerRef.current = setTimeout(() => setCloudRetryCount((count) => count + 1), CLOUD_LOAD_RETRY_MS);
+          if (options?.throwOnError) throw new Error(message);
+          return;
+        }
+        setCloudSyncStatus('idle');
+        setCloudSyncMessage(null);
+      }
+
+      const snapshot = recovered ?? (await resolveSnapshotForSave());
       const fingerprint = ownerSyncFingerprint(snapshot);
 
       if (!options?.force && fingerprint === lastSyncedFingerprintRef.current) {
@@ -637,7 +700,7 @@ export function WorkoutProvider({ children }: { children: React.ReactNode }) {
             : `Auto-saved (${syncedSnapshot.progressPhotos.length} progress photos)`,
       );
     },
-    [loaded, currentOwner, currentEmail, resolveSnapshotForSave],
+    [loaded, currentOwner, currentEmail, resolveSnapshotForSave, recoverCloudState],
   );
 
   const syncToCloud = async () => runCloudSync({ force: true, throwOnError: true });
@@ -672,6 +735,7 @@ export function WorkoutProvider({ children }: { children: React.ReactNode }) {
     profilePhoto,
     progressPhotos,
     coogCheckInDays,
+    cloudRetryCount,
     runCloudSync,
   ]);
 

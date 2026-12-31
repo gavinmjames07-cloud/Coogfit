@@ -15,7 +15,11 @@ A cloud-based fitness app where athletes log workouts, climb a campus leaderboar
 | --- | --- | --- | --- |
 | <img src="docs/screenshots/home.png" width="200" alt="Home screen with today's mission and recent workouts"> | <img src="docs/screenshots/ai-coach.png" width="200" alt="AI Coach chat above the workout history"> | <img src="docs/screenshots/stats.png" width="200" alt="Stats screen with the weekly goal and totals"> | <img src="docs/screenshots/leaderboard.png" width="200" alt="Monthly campus rankings"> |
 
-_Taken at phone size from a browser build of the app._
+| Log a workout | Live workout | Badges | Campus feed |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/log-workout.png" width="200" alt="Workout logging screen with the lift library"> | <img src="docs/screenshots/live-workout.png" width="200" alt="Live workout screen guiding a bench press set"> | <img src="docs/screenshots/badges.png" width="200" alt="Badges with unlock progress"> | <img src="docs/screenshots/feed.png" width="200" alt="Feed post with likes and comments"> |
+
+_Taken at phone size from a browser build of the app. The second row uses sample data._
 
 ## Built with
 - **App:** React Native, Expo, TypeScript

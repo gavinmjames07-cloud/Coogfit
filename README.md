@@ -8,7 +8,7 @@ A cloud-based fitness app where athletes log workouts, climb a campus leaderboar
 - A daily AI training recommendation based on your profile and progress
 - Campus leaderboard and badges
 - Athlete profiles and a social feed with likes and comments
-- Progress photos and shareable workout cards
+- Progress photos stored on the phone, and shareable workout cards
 
 ## Screenshots
 _Coming soon: Home, Train with the AI Coach, Stats and the leaderboard._
@@ -24,7 +24,7 @@ _Coming soon: Home, Train with the AI Coach, Stats and the leaderboard._
 - `app/`: screens (Home, Train, Stats, Rank, Settings)
 - `components/`, `hooks/`, `utils/`: shared interface and app logic
 - `context/`: workout state and cloud sync
-- `backend/`: Lambda functions for the feed, leaderboard, user data and progress photos
+- `backend/`: Lambda functions for the feed, leaderboard, user data and progress photos (cloud photo backup and shared profile photos are not deployed yet)
 
 The Lambda function that calls Amazon Bedrock is not included in this repository.
 

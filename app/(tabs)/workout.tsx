@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Animated, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { impactHaptic, tapHaptic, warningHaptic } from '../../utils/haptics';
 import { generateAIPlan, SignInRequiredError } from '../../api';
+import { plainCoachText } from '../../utils/plain-coach-text';
 import { PressableScale } from '../../components/ui/pressable-scale';
 import { Atmosphere } from '../../components/ui/atmosphere';
 import { CelebrationShareActions } from '@/components/share/celebration-share-actions';
@@ -733,7 +734,7 @@ Give a practical, specific answer. If the user asks for a plan, include days, ex
 
     try {
       const aiText = await generateAIPlan({ prompt });
-      setCoachMessages((prev) => prev.map((msg, index) => index === prev.length - 1 ? { role: 'coach' as const, text: aiText } : msg).slice(-6));
+      setCoachMessages((prev) => prev.map((msg, index) => index === prev.length - 1 ? { role: 'coach' as const, text: plainCoachText(String(aiText)) } : msg).slice(-6));
     } catch (error) {
       console.log('AI coach error:', error);
       const fallback = buildCoachReply(clean);

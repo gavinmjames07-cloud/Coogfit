@@ -129,7 +129,7 @@ Replace `YOUR_BUCKET_NAME`. Save policy.
 ## Part 4 — Build Lambda zip files (on your Mac)
 
 ```bash
-cd /Users/gavinjames/Downloads/coogfit-v7-2-tabbar-centered/backend/feed
+cd backend/feed   # from the project folder
 ./build-zips.sh
 ```
 

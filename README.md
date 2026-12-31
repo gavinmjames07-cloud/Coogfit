@@ -10,6 +10,8 @@ A cloud-based fitness app where athletes log workouts, climb a campus leaderboar
 - Athlete profiles and a social feed with likes and comments
 - Progress photos stored on the phone, and shareable workout cards
 
+Logging workouts works without an account. Sign in for AI Coach answers, cloud sync, a leaderboard score and posting to the feed.
+
 ## Screenshots
 | Home | Train with the AI Coach | Stats | Leaderboard |
 | --- | --- | --- | --- |

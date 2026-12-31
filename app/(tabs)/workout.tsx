@@ -3,7 +3,7 @@ import { AppIcon } from '@/components/ui/app-icon';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Animated, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { impactHaptic, tapHaptic, warningHaptic } from '../../utils/haptics';
-import { generateAIPlan } from '../../api';
+import { generateAIPlan, SignInRequiredError } from '../../api';
 import { PressableScale } from '../../components/ui/pressable-scale';
 import { Atmosphere } from '../../components/ui/atmosphere';
 import { CelebrationShareActions } from '@/components/share/celebration-share-actions';
@@ -737,9 +737,12 @@ Give a practical, specific answer. If the user asks for a plan, include days, ex
     } catch (error) {
       console.log('AI coach error:', error);
       const fallback = buildCoachReply(clean);
+      const note = error instanceof SignInRequiredError
+        ? 'Sign in from the Settings tab to get answers from the cloud AI Coach. This one came from the built-in coach.'
+        : 'Cloud AI note: I could not reach the AWS AI endpoint, so this response used the local coach fallback.';
       setCoachMessages((prev) => prev.map((msg, index) => index === prev.length - 1 ? { role: 'coach' as const, text: `${fallback}
 
-Cloud AI note: I could not reach the AWS AI endpoint, so this response used the local coach fallback.` } : msg).slice(-6));
+${note}` } : msg).slice(-6));
     } finally {
       setCoachLoading(false);
     }

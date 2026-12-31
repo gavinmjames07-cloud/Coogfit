@@ -48,6 +48,23 @@ async function cognitoAuthHeaderSets(forceRefresh = false): Promise<Record<strin
   return sets;
 }
 
+/** Thrown when a cloud feature needs an account and nobody is signed in. */
+export class SignInRequiredError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'SignInRequiredError';
+  }
+}
+
+async function hasCognitoSession() {
+  try {
+    const session = await fetchAuthSession();
+    return Boolean(session.tokens?.idToken || session.tokens?.accessToken);
+  } catch {
+    return false;
+  }
+}
+
 function apiErrorMessage(data: Record<string, unknown> | null, fallback: string, status: number) {
   const base = String(data?.error || data?.message || fallback);
   const details = data?.details ? String(data.details) : '';
@@ -141,11 +158,12 @@ export type GenerateAIPlanPayload = {
 };
 
 export async function generateAIPlan(payload: GenerateAIPlanPayload) {
-  const response = await fetch(AI_API_URL, {
+  if (!(await hasCognitoSession())) {
+    throw new SignInRequiredError('Sign in to use the AI Coach.');
+  }
+
+  const response = await fetchWithCognitoAuth(AI_API_URL, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
     body: JSON.stringify(payload),
   });
 
@@ -323,14 +341,10 @@ export function isFeedConfigured() {
   return isFeedCoreConfigured();
 }
 
-async function fetchFeedGet(url: string) {
-  try {
-    const session = await fetchAuthSession();
-    if (session.tokens?.idToken || session.tokens?.accessToken) {
-      return fetchWithCognitoAuth(url, { method: 'GET' });
-    }
-  } catch {
-    // Not signed in — public read still works when API allows it
+/** GET that sends the user's token when signed in; signed-out reads still work when the API allows them. */
+async function fetchPublicGet(url: string) {
+  if (await hasCognitoSession()) {
+    return fetchWithCognitoAuth(url, { method: 'GET' });
   }
   return fetch(url);
 }
@@ -340,7 +354,7 @@ async function fetchFeedGetWithFallback(query: string) {
   let lastData: Record<string, unknown> = { message: 'Feed load failed' };
 
   for (const base of FEED_GET_URLS) {
-    const response = await fetchFeedGet(`${base}?${query}`);
+    const response = await fetchPublicGet(`${base}?${query}`);
     const data = await readResponseBody(response);
     lastResponse = response;
     lastData = data;
@@ -641,7 +655,7 @@ export async function fetchLeaderboard(limit = 50, boardKey?: string): Promise<L
 
   const params = new URLSearchParams({ limit: String(limit) });
   if (boardKey) params.set('boardKey', boardKey);
-  const response = await fetch(`${LEADERBOARD_GET_URL}?${params.toString()}`);
+  const response = await fetchPublicGet(`${LEADERBOARD_GET_URL}?${params.toString()}`);
   const data = await readResponseBody(response);
 
   if (!response.ok) {
@@ -656,9 +670,8 @@ export async function syncLeaderboardEntry(payload: LeaderboardEntryPayload) {
     throw new Error('Leaderboard SYNC URL is not configured');
   }
 
-  const response = await fetch(LEADERBOARD_SYNC_URL, {
+  const response = await fetchWithCognitoAuth(LEADERBOARD_SYNC_URL, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   });
 

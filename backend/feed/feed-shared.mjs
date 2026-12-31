@@ -26,8 +26,14 @@ export function cognitoSub(event) {
   return authorizer?.claims?.sub || authorizer?.jwt?.claims?.sub || null;
 }
 
+/** Rejects the request unless API Gateway verified a signed-in user who matches userId. */
 export function assertOwner(userId, sub) {
-  if (sub && sub !== userId) {
+  if (!sub) {
+    const error = new Error('Sign in required');
+    error.statusCode = 401;
+    throw error;
+  }
+  if (sub !== userId) {
     const error = new Error('userId must match signed-in user');
     error.statusCode = 403;
     throw error;

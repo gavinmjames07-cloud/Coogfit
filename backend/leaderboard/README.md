@@ -57,6 +57,8 @@ EXPO_PUBLIC_LEADERBOARD_SYNC_URL=https://YOUR_API.execute-api.us-east-2.amazonaw
 
 Only **signed-in** users are synced (see `WorkoutContext`). The Rank tab reads live rows from `GET`.
 
-## Security (recommended next step)
+## Security
 
-Validate Cognito JWT on both routes so users can only `POST` their own `userId`.
+`POST /sync-leaderboard` needs a Cognito JWT authorizer. The Lambda returns 401 without a verified user and 403 if `userId` is not theirs. Attach the authorizer before deploying this version.
+
+`GET /get-leaderboard` can stay public. The app sends the token when the user is signed in.

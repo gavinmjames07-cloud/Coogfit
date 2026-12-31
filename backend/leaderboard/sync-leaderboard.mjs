@@ -18,6 +18,11 @@ const headers = {
   'Access-Control-Allow-Origin': '*',
 };
 
+function cognitoSub(event) {
+  const authorizer = event.requestContext?.authorizer;
+  return authorizer?.claims?.sub || authorizer?.jwt?.claims?.sub || null;
+}
+
 export const handler = async (event) => {
   try {
     const body = JSON.parse(event.body || '{}');
@@ -29,6 +34,18 @@ export const handler = async (event) => {
         statusCode: 400,
         headers,
         body: JSON.stringify({ error: 'userId and numeric score are required' }),
+      };
+    }
+
+    const sub = cognitoSub(event);
+    if (!sub) {
+      return { statusCode: 401, headers, body: JSON.stringify({ error: 'Sign in required' }) };
+    }
+    if (sub !== userId) {
+      return {
+        statusCode: 403,
+        headers,
+        body: JSON.stringify({ error: 'userId must match the signed-in Cognito user' }),
       };
     }
 

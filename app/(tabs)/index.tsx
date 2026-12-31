@@ -526,7 +526,7 @@ Make it different from a generic gym tip. Be specific to their goal and recent t
   useEffect(() => {
     const timer = setTimeout(() => refreshHomeAiRecommendation(), 350);
     return () => clearTimeout(timer);
-  }, [refreshHomeAiRecommendation]);
+  }, [refreshHomeAiRecommendation, authUserEmail]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (nextState) => {

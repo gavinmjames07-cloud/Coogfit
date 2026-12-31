@@ -37,7 +37,10 @@ export const handler = async (event) => {
       return { statusCode: 400, headers, body: JSON.stringify({ error: 'postId and userId are required' }) };
     }
 
-    if (sub && sub !== userId) {
+    if (!sub) {
+      return { statusCode: 401, headers, body: JSON.stringify({ error: 'Sign in required' }) };
+    }
+    if (sub !== userId) {
       return { statusCode: 403, headers, body: JSON.stringify({ error: 'Not allowed' }) };
     }
 
